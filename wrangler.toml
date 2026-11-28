@@ -1,0 +1,8 @@
+name = "2026-11-28-orange-bobaloyalty"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-28"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "2026-11-28-orange-bobaloyalty"
+database_id = "eb41aa97-9b5a-4b9f-a24d-fc7a2794bf77"
