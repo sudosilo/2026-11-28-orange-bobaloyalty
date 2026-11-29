@@ -59,12 +59,13 @@ async function memberFromToken(env, request) {
   return env.DB.prepare("SELECT * FROM members WHERE token_hash = ?").bind(await sha256(token)).first();
 }
 
+// Staff PIN hash lives in the D1 settings table, so no dashboard secret is needed.
 async function staffOk(env, request) {
   const pin = request.headers.get("x-staff-pin") || "";
-  if (!env.STAFF_PIN) return false;
-  const a = await sha256(pin);
-  const b = await sha256(env.STAFF_PIN);
-  return a === b;
+  if (!pin) return false;
+  const row = await env.DB.prepare("SELECT v FROM settings WHERE k = 'staff_pin_hash'").first();
+  if (!row) return false;
+  return row.v === (await sha256("bb-staff:" + pin));
 }
 
 function publicCard(m) {
