@@ -1,4 +1,4 @@
-// Boba Breakeven loyalty API. Cloudflare Pages Function with D1.
+// Boba Breakeven loyalty API. Cloudflare Worker with D1. Frontend is on GitHub Pages.
 // Members are identified by a random card code plus a secret device token.
 // No phone number, email or name is ever collected or stored.
 
@@ -89,8 +89,32 @@ async function body(request) {
   try { return await request.json(); } catch { return {}; }
 }
 
-export async function onRequest({ request, env, params }) {
-  const path = "/" + [].concat(params.path || []).join("/");
+const ALLOWED_ORIGINS = ["https://sudosilo.github.io", "http://127.0.0.1:8788", "http://localhost:8788"];
+
+function cors(request) {
+  const origin = request.headers.get("origin") || "";
+  return {
+    "access-control-allow-origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, authorization, x-staff-pin",
+    "access-control-max-age": "86400",
+    vary: "origin",
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/api/, "") || "/";
+    const res = await handle(request, env, path);
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(cors(request))) out.headers.set(k, v);
+    return out;
+  },
+};
+
+async function handle(request, env, path) {
   const method = request.method;
   const now = Math.floor(Date.now() / 1000);
 

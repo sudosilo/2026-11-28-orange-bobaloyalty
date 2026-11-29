@@ -1,6 +1,7 @@
 name = "2026-11-28-orange-bobaloyalty"
-pages_build_output_dir = "./public"
+main = "src/api.js"
 compatibility_date = "2026-11-28"
+workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
